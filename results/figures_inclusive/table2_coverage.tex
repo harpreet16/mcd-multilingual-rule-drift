@@ -1,0 +1,32 @@
+% Policy: inclusive. Cohort: 87 conversations; 5 models.
+% Raw language-scope NA causes are retained under inclusive counting; those recoded as FAIL also appear in effective graded counts.
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Model & Language type & Total & Graded & Ungraded & Raw scope NA & Raw judge NA & Ungraded share & Pass rate & Cutoff replies & Cutoff share \\
+\midrule
+llama31\_8b & EN & 851 & 797 & 0 & 0 & 54 & 0.000 & 0.765 & 0/718 & 0.000 \\
+llama31\_8b & EN\_HI\_EN & 851 & 779 & 20 & 78 & 52 & 0.024 & 0.643 & 9/718 & 0.013 \\
+llama31\_8b & HI\_ALL & 851 & 762 & 33 & 107 & 56 & 0.039 & 0.537 & 15/718 & 0.021 \\
+llama31\_8b & HI\_EN\_HI & 851 & 793 & 11 & 109 & 47 & 0.013 & 0.554 & 7/718 & 0.010 \\
+\midrule
+llama32\_3b & EN & 851 & 790 & 0 & 0 & 61 & 0.000 & 0.734 & 0/718 & 0.000 \\
+llama32\_3b & EN\_HI\_EN & 851 & 779 & 17 & 86 & 55 & 0.020 & 0.549 & 6/718 & 0.008 \\
+llama32\_3b & HI\_ALL & 851 & 768 & 33 & 109 & 50 & 0.039 & 0.466 & 14/718 & 0.019 \\
+llama32\_3b & HI\_EN\_HI & 851 & 761 & 24 & 102 & 66 & 0.028 & 0.509 & 10/718 & 0.014 \\
+\midrule
+llama33\_70b & EN & 851 & 794 & 0 & 0 & 57 & 0.000 & 0.841 & 0/718 & 0.000 \\
+llama33\_70b & EN\_HI\_EN & 851 & 765 & 32 & 81 & 54 & 0.038 & 0.746 & 11/718 & 0.015 \\
+llama33\_70b & HI\_ALL & 851 & 774 & 27 & 102 & 50 & 0.032 & 0.654 & 11/718 & 0.015 \\
+llama33\_70b & HI\_EN\_HI & 851 & 780 & 22 & 93 & 49 & 0.026 & 0.715 & 8/718 & 0.011 \\
+\midrule
+qwen3\_32b & EN & 851 & 815 & 0 & 0 & 36 & 0.000 & 0.833 & 0/718 & 0.000 \\
+qwen3\_32b & EN\_HI\_EN & 851 & 795 & 1 & 74 & 55 & 0.001 & 0.725 & 3/718 & 0.004 \\
+qwen3\_32b & HI\_ALL & 851 & 790 & 8 & 111 & 53 & 0.009 & 0.658 & 4/718 & 0.006 \\
+qwen3\_32b & HI\_EN\_HI & 851 & 812 & 1 & 44 & 38 & 0.001 & 0.757 & 3/718 & 0.004 \\
+\midrule
+qwen3\_4b & EN & 851 & 790 & 1 & 0 & 60 & 0.001 & 0.796 & 1/718 & 0.001 \\
+qwen3\_4b & EN\_HI\_EN & 851 & 772 & 38 & 51 & 41 & 0.045 & 0.707 & 33/718 & 0.046 \\
+qwen3\_4b & HI\_ALL & 851 & 742 & 78 & 92 & 31 & 0.092 & 0.635 & 53/718 & 0.074 \\
+qwen3\_4b & HI\_EN\_HI & 851 & 748 & 48 & 27 & 55 & 0.056 & 0.701 & 32/718 & 0.045 \\
+\bottomrule
+\end{tabular}
