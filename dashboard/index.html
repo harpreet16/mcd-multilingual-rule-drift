@@ -1,9 +1,48 @@
-<!-- The dashboard page. Not built yet. -->
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>MCD results</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the multilingual rule-drift study: paired model comparisons, conversation evidence and scoring sensitivity.">
+  <meta name="theme-color" content="#142637">
+  <title>MCD · Multilingual Rule Drift</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/presentation.css">
+</head>
 <body>
-  <h1>MCD results</h1>
-  <p>Not built yet.</p>
+  <a class="skip-link" href="#main">Skip to study results</a>
+  <aside class="sidebar" id="sidebar" aria-label="Study navigation">
+    <a class="brand" href="/?view=overview" aria-label="MCD study overview">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="10" fill="#2fb7a1"/><path d="M9 24V11l8 8 8-8v13" fill="none" stroke="#112c32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>MCD<span class="brand-sub">Multilingual Rule Drift</span></span>
+    </a>
+    <div class="nav-heading">RESEARCH WORKSPACE</div>
+    <nav id="navigation">
+      <button class="nav-link active" data-view="overview"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v6H3zM12 3h5v4h-5zM3 13h5v4H3zM12 11h5v6h-5z"/></svg>Overview</button>
+      <button class="nav-link" data-view="comparison"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9m6 7V4m6 12v-5M2 17h16"/></svg>Model comparison</button>
+      <button class="nav-link" data-view="explorer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v11H8l-4 3v-3H3zM6 7h8M6 10h5"/></svg>Conversation explorer</button>
+      <button class="nav-link" data-view="sensitivity"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="10" r="2"/><circle cx="8" cy="15" r="2"/></svg>Policy sensitivity</button>
+      <button class="nav-link" data-view="methodology"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h9l3 3v11H4zM12 3v4h4M7 10h6M7 13h5"/></svg>Methodology</button>
+      <button class="nav-link" data-view="presentation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v10H3zM10 13v4M6 17h8M8 6l4 2-4 2z"/></svg>Presentation demo</button>
+    </nav>
+    <div class="sidebar-study"><span class="study-symbol">EN <span>↔</span> हिन्दी</span><h2>One study.<br>Two languages.</h2><p>Following the same rules through a changing conversation.</p><div class="sidebar-divider"></div><span class="sidebar-caption">FIXED COMPARISON COHORT</span><strong id="sidebar-cohort">87 conversations</strong><span class="sidebar-footnote">English + three Hindi conditions</span></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="breadcrumb"><button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button><span class="breadcrumb-root">Study</span><span class="breadcrumb-separator">/</span><span id="breadcrumb-view">Overview</span></div>
+      <div class="topbar-actions"><button class="button button-small" data-view="presentation">Present study</button><span class="source-badge" id="source-badge">Frozen snapshot</span><button class="button button-small" id="export-button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h8l4 4v10H4zM11 3v5h5M7 11h6M7 14h6"/></svg>Export CSV</button></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="page-heading"><div><div class="eyebrow">MULTILINGUAL INSTRUCTION FOLLOWING</div><h1 id="page-title">A language switch. <br>A test of retention.</h1><p id="page-description">Explore how five language models follow instructions across English and Hindi conversations.</p></div><div class="policy-control"><span class="control-label">Scoring policy</span><div class="segmented" role="group" aria-label="Scoring policy"><button data-policy="strict" class="selected" aria-pressed="true">Strict<span>Primary</span></button><button data-policy="inclusive" aria-pressed="false">Inclusive<span>Sensitivity</span></button></div></div></section>
+      <div class="context-toolbar" id="context-toolbar"><div class="context-label"><span class="cohort-indicator"></span><span id="cohort-context">Same 87 conversations · all four conditions</span></div><div class="toolbar-controls"><label for="model-filter">Model</label><select id="model-filter" aria-label="Filter by model"><option value="all">All five models</option></select><label for="metric-filter">Metric</label><select id="metric-filter" aria-label="Choose metric"><option value="loss_rate">Loss rate</option><option value="slip_rate">Slip rate</option><option value="rule_lapse_rate">Rule lapse rate</option></select></div></div>
+      <div id="policy-notice" class="policy-notice" hidden><span class="notice-icon">i</span><span><strong>Sensitivity analysis.</strong> Automatic language-scope NA is counted as a failure penalty. This is a scoring assumption, not an additional observed violation.</span></div>
+      <div id="view-content" aria-busy="true"><div class="loading-state"><span class="loading-ring"></span><h2>Opening the study snapshot</h2><p>Loading the saved metrics and conversation labels.</p></div></div>
+      <footer class="page-footer"><span>MCD <span class="footer-divider">/</span> Multilingual Rule Drift</span><button class="text-button" data-view="methodology">Definitions, sources & limitations</button><span class="footer-note">Saved results · no live model calls</span></footer>
+    </main>
+  </div>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
