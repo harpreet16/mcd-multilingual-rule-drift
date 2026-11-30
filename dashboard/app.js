@@ -1,6 +1,8 @@
 import * as M from './model.js';
 import * as C from './charts.js';
 import { mountPresentation } from './presentation.js';
+import { mountDrift } from './drift.js';
+import { mountLab } from './lab.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,6 +10,8 @@ const CONDITIONS = ['EN', 'EN_HI_EN', 'HI_ALL', 'HI_EN_HI'];
 const VIEWS = {
   overview: ['Overview', 'A language switch. <br>A test of retention.', 'Explore how five language models follow instructions across English and Hindi conversations.'],
   comparison: ['Model comparison', 'Compare the models.', 'Read headline rates alongside the paired comparisons, usable sample counts and coverage.'],
+  drift: ['Rule drift', 'Follow the drift.', 'Explore how recorded rule-check pass rates differ across language conditions and check order.'],
+  lab: ['Visual lab', 'Explore the evidence.', 'Interactive outcome flows, scoring-policy changes and coverage comparisons.'],
   explorer: ['Conversation explorer', 'Follow the evidence.', 'Read the original prompts, model replies and grading evidence for a complete conversation.'],
   sensitivity: ['Policy sensitivity', 'One dataset. Two policies.', 'See exactly what changes when automatic language-scope exclusions are counted as a penalty.'],
   methodology: ['Methodology', 'The definitions behind the data.', 'Understand the study design, scoring rules, sources and limits before interpreting the results.'],
@@ -26,6 +30,8 @@ const state = {
 };
 let study, renderVersion = 0, toastTimeout;
 let disposePresentation;
+let disposeDrift;
+let disposeLab;
 const conversationCache = new Map();
 const pendingConversations = new Map();
 const percent = (value, digits = 1) => M.percent(value, digits);
@@ -59,6 +65,8 @@ function activateView(view) {
 function render() {
   if (!study) return;
   disposePresentation?.(); disposePresentation = null;
+  disposeDrift?.(); disposeDrift = null;
+  disposeLab?.(); disposeLab = null;
   document.body.classList.toggle('presentation-view',state.view==='presentation');
   syncURL(); const info = VIEWS[state.view];
   $('#breadcrumb-view').textContent = info[0]; $('#page-title').innerHTML = info[1]; $('#page-description').textContent = info[2];
@@ -68,16 +76,28 @@ function render() {
   $('.policy-control').hidden = ['sensitivity','methodology','presentation'].includes(state.view);
   $('#policy-notice').hidden = state.policy !== 'inclusive' || ['sensitivity','methodology','presentation'].includes(state.view);
   $('#model-filter').value = state.model; $('#metric-filter').value = state.metric;
-  $('.toolbar-controls').hidden = ['explorer','methodology','presentation'].includes(state.view);
-  $('#context-toolbar').hidden = state.view === 'presentation';
+  $('.toolbar-controls').hidden = ['explorer','methodology','presentation','drift','lab'].includes(state.view);
+  $('#context-toolbar').hidden = ['presentation','drift','lab'].includes(state.view);
   $('#cohort-context').textContent = `Same ${metadata().cohort_n} conversations · all four conditions`;
-  $('#export-button').disabled = ['methodology','presentation'].includes(state.view);
+  $('#export-button').disabled = ['methodology','presentation','drift','lab'].includes(state.view);
+  $('#export-button').hidden = ['drift','lab'].includes(state.view);
   const root = $('#view-content'); root.setAttribute('aria-busy','false'); renderVersion++;
   if (state.view === 'overview') renderOverview(root);
   if (state.view === 'comparison') renderComparison(root);
   if (state.view === 'sensitivity') renderSensitivity(root);
   if (state.view === 'explorer') renderExplorer(root,renderVersion);
   if (state.view === 'methodology') renderMethodology(root);
+  if (state.view === 'lab') disposeLab = mountLab({root,study,policy:state.policy,model:state.model,onModel:model=>{state.model=model;syncURL();},onPolicyControl:visible=>{
+    $('.policy-control').hidden=!visible;$('#policy-notice').hidden=!visible||state.policy!=='inclusive';
+  },onExplore:selection=>{
+    state.conversation=selection.conv_id;state.exploreModel=selection.model;state.condition=selection.condition;state.selectedTurn=null;
+    if(selection.policy)state.policy=selection.policy;
+    activateView('explorer');
+  }});
+  if (state.view === 'drift') disposeDrift = mountDrift({root,study,policy:state.policy,model:state.model,fetchConversation,onModel:model=>{state.model=model;syncURL();},onExplore:selection=>{
+    state.conversation=selection.conv_id;state.exploreModel=selection.model;state.condition=selection.condition;state.selectedTurn=selection.turn;
+    activateView('explorer');
+  }});
   if (state.view === 'presentation') disposePresentation = mountPresentation({root,study,fetchConversation,onNavigate:(view,selection={})=>{
     if(view==='comparison')state.model='all';
     if(selection.conversation)state.conversation=selection.conversation;
