@@ -1,0 +1,87 @@
+.drift-workspace{--drift-text:#29475b;--drift-muted:#758d9c}
+.drift-heading{display:flex;justify-content:space-between;gap:25px;padding:28px 28px 18px;align-items:flex-start}
+.drift-kicker{font-size:11px;letter-spacing:1.7px;font-weight:650;color:#438b7e}
+.drift-heading h2{font-size:clamp(22px,2.6vw,31px);line-height:1.3;letter-spacing:-.8px;font-weight:650;margin:10px 0 12px;color:#244758}
+.drift-heading p{font-size:15px;line-height:1.8;color:#7c92a0;max-width:720px;margin:0}
+.drift-study-tag{font-size:11px;padding:7px 10px;background:#edf5f1;border:1px solid #d8e9e1;color:#668b7a;border-radius:5px;white-space:nowrap;margin-top:5px}
+.drift-controls{padding:10px 28px 20px;display:flex;gap:24px;flex-wrap:wrap}
+.drift-control-group>span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8b9da9;font-weight:550;display:block;margin-bottom:9px}
+.drift-control-group>div{display:flex;gap:5px;flex-wrap:wrap}
+.drift-pill{font-size:12px;font-weight:500;line-height:1.4;color:#738b9a;border:1px solid #dce6ec;background:#fbfcfd;border-radius:6px;padding:8px 11px;min-height:34px}
+.drift-pill:hover{border-color:#a6cbbf;background:#f1f8f4}
+.drift-pill.selected{color:#f4fcf8;background:#1b8875;border-color:#1b8875}
+.drift-chart-toolbar{padding:17px 28px;border-top:1px solid #e9eff2;background:#f8fafb;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.drift-mode{display:flex;gap:5px}
+.drift-mode .drift-pill{font-size:12px;padding:8px 11px}
+.drift-plot-actions{display:flex;gap:9px;align-items:center}
+.drift-plot-actions label{display:flex;gap:9px;align-items:center;color:#8a9da8;font-size:11px}
+.drift-plot-actions select{font-size:12px;min-height:34px;padding-top:8px;padding-bottom:8px}
+.drift-plot-actions .button{min-height:34px;font-size:12px;padding:8px 11px;white-space:nowrap}
+.drift-plot-actions .drift-replay{background:#f5f0df;border-color:#e9dba9;color:#98752b}
+.drift-legend{padding:20px 28px 8px;display:flex;gap:16px;flex-wrap:wrap}
+.drift-legend-button{border:0;background:transparent;color:#6a8392;font-size:12px;padding:4px 0;display:flex;align-items:center;gap:7px;line-height:1.4}
+.drift-legend-button>span{width:20px;height:3px;border-radius:2px}
+.drift-legend-button.muted{opacity:.4;text-decoration:line-through}
+.drift-legend-button:disabled{opacity:1;cursor:default}
+#drift-chart{padding:0 18px 0 8px;min-width:0;overflow:hidden}
+#drift-chart .drift-chart-scroll{overflow-x:auto;scrollbar-width:thin}
+#drift-chart svg{display:block;max-width:100%;height:auto;font-family:inherit}
+#drift-chart [role=button]{cursor:pointer}
+#drift-chart [role=button]:focus-visible{outline:none;filter:drop-shadow(0 0 3px #233b5870)}
+#drift-chart [role=button]:focus-visible circle{stroke-width:3}
+#drift-chart.drift-preparing .drift-reveal-window{width:0}
+#drift-chart.drift-replaying .drift-reveal-window{animation:drift-reveal 2.4s linear both}
+#drift-chart .drift-playhead{opacity:0;pointer-events:none}
+#drift-chart.drift-preparing .drift-end-label{opacity:0}
+#drift-chart.drift-replaying .drift-end-label{animation:drift-label-in .2s ease-out 2.2s both}
+#drift-chart.drift-replaying .drift-playhead{animation:drift-playhead-sweep 2.4s linear both}
+@keyframes drift-reveal{from{width:0}to{width:var(--drift-reveal-width)}}
+@keyframes drift-playhead-sweep{from{opacity:.5;transform:translateX(0)}to{opacity:.5;transform:translateX(var(--drift-travel))}}
+@keyframes drift-label-in{from{opacity:0}to{opacity:1}}
+.drift-chart-footnote{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:10px 28px 16px;font-size:11px;color:#8a9da9;line-height:1.7}
+.drift-chart-footnote>span{display:flex;gap:7px;align-items:center}
+.drift-sparse-key{width:9px;height:9px;border:1.5px solid #8a9ba7;border-radius:50%;display:inline-block;background:white;flex-shrink:0}
+.drift-definition{padding:15px 28px;background:#f5f9f7;border-top:1px solid #e0ece7;font-size:13px;line-height:1.9;color:#749084;border-radius:0 0 12px 12px}
+.drift-definition strong{color:#4f7968;font-weight:600}
+.drift-check-selector{display:flex;align-items:center;gap:10px;font-size:12px;color:#8497a5;white-space:nowrap}
+.drift-check-selector input{accent-color:#1c927d;max-width:125px}
+.drift-support-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;padding-bottom:24px}
+.drift-support-card{background:#fbfcfd;border:1px solid #dde7ec;border-radius:8px;padding:18px 16px;text-align:left;display:flex;flex-direction:column;min-width:0}
+.drift-support-card:hover{background:#f3f8f6;border-color:#b0cfc2}
+.drift-support-card.active{border-color:#65ad94;background:#f0f8f4;box-shadow:0 0 0 1px #65ad9422}
+.drift-condition{font-size:11px;display:flex;align-items:center;gap:6px;color:#5e7b8c;font-weight:550}
+.drift-condition i{display:block;width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.drift-support-card>strong{font-size:28px;color:#315e65;letter-spacing:-.8px;line-height:1.3;font-weight:600;margin:14px 0 10px}
+.drift-support-card>span:not(.drift-condition){font-size:10px;line-height:1.8;color:#8196a3}
+.drift-raw-bar{height:8px;border-radius:3px;overflow:hidden;display:flex;width:100%;margin:16px 0 8px}
+.drift-raw-bar>span{height:8px;display:block}
+.drift-support-card>.drift-support-caption{font-size:9px!important;line-height:1.6!important;color:#9aacb5!important}
+.drift-evidence-heading{border-top:1px solid #e6edf1;padding:21px 0 15px;display:flex;justify-content:space-between;gap:15px;align-items:center}
+.drift-evidence-heading h3{font-size:15px;font-weight:600;color:#3d5c6f;margin:0 0 7px}
+.drift-evidence-heading p{font-size:12px;color:#8b9ea9;line-height:1.7;margin:0}
+.drift-evidence-heading label{font-size:11px;color:#8b9da9;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.drift-evidence-heading select{font-size:12px}
+.drift-evidence-open{background:transparent;border:0;color:#218a74;font-size:12px;font-family:ui-monospace,SFMono-Regular,monospace;padding:5px 0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.drift-evidence-table td{font-size:12px}
+.drift-evidence-table th{font-size:11px}
+.drift-penalty-label{font-size:10px;color:#a98343;background:#fff4df;padding:4px 6px;border-radius:4px;margin-left:7px}
+.drift-pagination{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:16px;font-size:11px;color:#899eaa}
+.drift-pagination>div{display:flex;gap:8px}
+.drift-pagination .button{font-size:11px;min-height:30px;padding:6px 9px}
+.drift-numbers{overflow:hidden}
+.drift-numbers>summary{cursor:pointer;padding:21px 24px;font-size:15px;font-weight:600;color:#426274;line-height:1.5}
+.drift-numbers>summary span{font-size:12px;font-weight:400;color:#90a2ad;margin-left:12px}
+.drift-profile-table caption{text-align:left;padding:10px 20px 16px;font-size:12px;color:#8b9da8}
+.drift-profile-table th,.drift-profile-table td{text-align:center}
+.drift-profile-table th:first-child,.drift-profile-table td:first-child{text-align:left}
+.drift-profile-table button{background:transparent;border:0;padding:4px;color:#46677c;font-size:13px;font-variant-numeric:tabular-nums}
+.drift-profile-table button:hover{color:#187d68;background:#eff7f2;border-radius:4px}
+.drift-profile-table small{display:block;font-size:9px;line-height:1.5;color:#8da1ae;margin-top:5px;white-space:nowrap}
+.drift-table-note{font-size:12px;line-height:1.8;color:#8499a7;margin:16px 22px 22px}
+.drift-method{padding:0 2px 25px;color:#8196a4;font-size:13px;line-height:1.9}
+.drift-method>strong{font-weight:600;color:#537386;font-size:14px}
+.drift-method p{margin:9px 0 0;max-width:1080px}
+@media(min-width:1500px){.drift-controls{flex-wrap:nowrap}.drift-model-control{flex:1}.drift-model-control>div{gap:6px}.drift-model-control .drift-pill{flex:1;text-align:center}}
+@media(max-width:1200px){.drift-heading{display:block}.drift-study-tag{display:inline-block;margin-top:15px}.drift-heading h2{font-size:26px}.drift-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.drift-evidence-heading{flex-wrap:wrap}.drift-heading p{font-size:14px}.drift-controls{gap:17px}.drift-plot-actions{flex-wrap:wrap}.drift-chart-toolbar{align-items:flex-start}}
+@media(max-width:760px){.drift-heading{padding:22px 19px 15px}.drift-heading h2{font-size:25px;line-height:1.35}.drift-heading h2 br{display:none}.drift-heading p{font-size:14px}.drift-kicker{font-size:10px;letter-spacing:1.2px}.drift-controls{padding:8px 19px 19px;gap:17px}.drift-pill{font-size:11px;padding:8px 10px}.drift-chart-toolbar{padding:15px 19px;gap:15px}.drift-mode{width:100%}.drift-mode .drift-pill{flex:1;font-size:11px}.drift-plot-actions{gap:7px;width:100%}.drift-plot-actions label{gap:7px}.drift-plot-actions .button{font-size:11px;padding:8px 9px}.drift-plot-actions select{font-size:11px;padding-right:28px}.drift-legend{gap:10px 15px;padding:16px 19px 9px}.drift-legend-button{font-size:10px}.drift-chart-footnote{padding:9px 19px 16px;font-size:10px}.drift-definition{font-size:12px;padding:13px 19px}.drift-support-grid{gap:9px}.drift-support-card{padding:14px 12px}.drift-support-card>strong{font-size:26px}.drift-condition{font-size:10px}.drift-support-card>span:not(.drift-condition){font-size:10px}.drift-inspection .panel-header{flex-wrap:wrap}.drift-evidence-heading h3{font-size:14px}.drift-evidence-heading p{font-size:11px}.drift-evidence-heading label{display:block;font-size:10px}.drift-evidence-heading select{margin-left:8px;font-size:11px}.drift-pagination{align-items:flex-start;flex-wrap:wrap;font-size:10px}.drift-numbers>summary{padding:18px 19px;font-size:14px}.drift-numbers>summary span{display:block;margin:7px 0 0;font-size:11px}.drift-profile-table td{padding:10px}.drift-table-note{font-size:11px;margin:13px 18px 18px}.drift-method{font-size:12px}.drift-check-selector{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#drift-chart.drift-preparing .drift-reveal-window,#drift-chart.drift-replaying .drift-reveal-window{animation:none;width:var(--drift-reveal-width)}#drift-chart.drift-replaying .drift-end-label{animation:none;opacity:1}#drift-chart.drift-replaying .drift-playhead{animation:none;opacity:0}}
