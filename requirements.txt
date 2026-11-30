@@ -1,6 +1,7 @@
 # MCD project dependencies
 #
-# The runner, contracts and tests use only the Python standard library.
+# The runner, contracts and metrics use only the Python standard library.
+# Graphs and graph tests require matplotlib (which installs NumPy).
 # boto3 is only needed for Bedrock models (Llama 3.3-70B, Qwen3-32B) and the LLM judge.
 #
 # Install with:
@@ -10,3 +11,6 @@
 #   pip install vllm   (in a separate environment called mcd-vllm, see models/sol/)
 
 boto3
+
+# Offline result figures; the metrics and their tests use the standard library.
+matplotlib
