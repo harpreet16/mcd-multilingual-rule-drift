@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Self-contained dashboard for the multilingual rule-drift study",
+  "description": "Self-contained dashboard for MCD: Multilingual Context Drift",
   "scripts": {"test": "node --test tests/*.test.mjs", "start": "python3 server.py"}
 }

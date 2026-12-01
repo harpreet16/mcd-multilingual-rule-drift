@@ -1,6 +1,8 @@
 /** SVG views of saved, precomputed scheduled-check summaries. No aggregation or inference. */
 const COLORS = Object.freeze({ EN: '#4263a7', EN_HI_EN: '#dfa56a', HI_ALL: '#219786', HI_EN_HI: '#d96c73' });
 const NAVY = '#173144';
+const NAMES = Object.freeze({ EN: 'EN → EN → EN', EN_HI_EN: 'EN → HI → EN', HI_ALL: 'HI → HI → HI', HI_EN_HI: 'HI → EN → HI' });
+const nameOf = condition => Object.hasOwn(NAMES, condition) ? NAMES[condition] : String(condition);
 let nextRevealId = 0;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -14,13 +16,13 @@ const empty = text => `<div class="chart-empty" role="status">${esc(text)}</div>
 
 function tooltip(condition, point, mode, baseline, value, sparse) {
   const result = value === null ? 'Value unavailable; no line is interpolated through this check.'
-    : mode === 'relative' ? `${signed(value)} percentage points versus ${baseline}.` : `Pass share ${value.toFixed(1)}%.`;
+    : mode === 'relative' ? `${signed(value)} percentage points versus ${nameOf(baseline)}.` : `Pass share ${value.toFixed(1)}%.`;
   const models = count(point.models_n) && count(point.model_count) ? `${number(point.models_n)} of ${number(point.model_count)}` : 'unavailable';
   const baselineModels = count(point.baseline_models_n) && count(point.baseline_model_count) ? `${number(point.baseline_models_n)} of ${number(point.baseline_model_count)}` : 'unavailable';
-  return `${condition} · scheduled rule check ${point.check}. ${result}\n`
+  return `${nameOf(condition)} · scheduled rule check ${point.check}. ${result}\n`
     + `Condition pass share: ${rate(point.pass_rate)}. Effective graded check rows: ${number(point.graded)}; scheduled check rows: ${number(point.expected)}. `
     + `Conversations with scheduled checks: ${number(point.conv_n)}. Models with graded support: ${models}.`
-    + (mode === 'relative' ? `\n${baseline} baseline pass share: ${rate(point.baseline_rate)}. Baseline effective graded check rows: ${number(point.baseline_graded)}; scheduled check rows: ${number(point.baseline_expected)}. Baseline conversations with scheduled checks: ${number(point.baseline_conv_n)}. Baseline models with graded support: ${baselineModels}.` : '')
+    + (mode === 'relative' ? `\n${nameOf(baseline)} baseline pass share: ${rate(point.baseline_rate)}. Baseline effective graded check rows: ${number(point.baseline_graded)}; scheduled check rows: ${number(point.baseline_expected)}. Baseline conversations with scheduled checks: ${number(point.baseline_conv_n)}. Baseline models with graded support: ${baselineModels}.` : '')
     + (sparse ? '\nSparse support: fewer than 30 graded check rows in this condition or its comparison baseline. This display cue is not a confidence interval or significance test.' : '')
     + '\nCheck number is an ordinal of scheduled checks, including NA and UNGRADED positions; it is not the actual conversation turn. Counts are descriptive support, not paired-test N or a pooled denominator for an equal-model mean.';
 }
@@ -76,7 +78,7 @@ export function renderDriftChart(series = [], { baseline = 'EN', mode = 'relativ
   const x = check => left + (maxCheck === 1 ? plotWidth / 2 : (check - 1) * plotWidth / (maxCheck - 1));
   const y = value => top + (high - value) * plotHeight / (high - low);
   const active = count(selectedCheck) && selectedCheck >= 1 && selectedCheck <= maxCheck ? selectedCheck : null;
-  const title = mode === 'relative' ? `Pass-share difference from ${baseline}, by scheduled rule check` : 'Pass share by scheduled rule check';
+  const title = mode === 'relative' ? `Pass-share difference from ${nameOf(baseline)}, by scheduled rule check` : 'Pass share by scheduled rule check';
   let body = '';
   if (mode === 'relative') {
     body += `<rect class="drift-positive-zone" x="${left}" y="${top}" width="${plotWidth}" height="${fixed(y(0) - top)}" fill="#e9f5ef"/>`
@@ -88,7 +90,7 @@ export function renderDriftChart(series = [], { baseline = 'EN', mode = 'relativ
     body += `<line ${zero ? 'class="drift-baseline-reference"' : ''} x1="${left}" x2="${left + plotWidth}" y1="${fixed(y(tick))}" y2="${fixed(y(tick))}" stroke="${zero ? NAVY : '#dce5ed'}" stroke-width="${zero ? 1.5 : 1}" ${zero ? 'stroke-dasharray="5 5"' : ''}/>`
       + `<text x="${left - 13}" y="${fixed(y(tick) + 4)}" text-anchor="end" fill="#718096" font-size="12">${mode === 'relative' ? `${tick > 0 ? '+' : ''}${tick} pp` : `${tick}%`}</text>`;
   }
-  body += `<text x="${left}" y="23" font-size="13" fill="#536b7e">${esc(mode === 'relative' ? `Pass-share difference vs ${baseline} (percentage points)` : 'Pass share (%)')}</text>`;
+  body += `<text x="${left}" y="23" font-size="13" fill="#536b7e">${esc(mode === 'relative' ? `Pass-share difference vs ${nameOf(baseline)} (percentage points)` : 'Pass share (%)')}</text>`;
   if (mode === 'relative') body += `<text x="${left + plotWidth - 8}" y="${top + 17}" text-anchor="end" font-size="11.5" fill="#5f8875">Higher pass share</text><text x="${left + plotWidth - 8}" y="${baseY - 10}" text-anchor="end" font-size="11.5" fill="#a37a81">Lower pass share</text>`;
   const tickStep = Math.max(1, Math.ceil(maxCheck / 12));
   for (let check = 1; check <= maxCheck; check++) {
@@ -131,8 +133,8 @@ export function renderDriftChart(series = [], { baseline = 'EN', mode = 'relativ
     for (let i = endpoints.length - 2; i >= 0; i--) endpoints[i].labelY = Math.min(endpoints[i].labelY, endpoints[i + 1].labelY - gap);
   }
   for (const end of endpoints) {
-    const labelX = left + plotWidth + 20, label = `${end.condition}: last available value ${mode === 'relative' ? signed(end.point.value) + ' pp' : end.point.value.toFixed(1) + '%'}, scheduled check ${end.point.check}.`;
-    body += `<g class="drift-end-label" data-condition="${esc(end.condition)}" aria-label="${esc(label)}"><title>${esc(label)}</title><path d="M ${fixed(x(end.point.check) + 5)} ${fixed(y(end.point.value))} L ${labelX - 7} ${fixed(end.labelY)}" fill="none" stroke="${end.color}" stroke-opacity=".5" stroke-dasharray="2 3"/><text x="${labelX}" y="${fixed(end.labelY - 3)}" fill="${end.color}" font-size="12.5" font-weight="600">${esc(end.condition)}</text><text x="${labelX}" y="${fixed(end.labelY + 14)}" fill="#718096" font-size="11.5">${mode === 'relative' ? signed(end.point.value) + ' pp' : end.point.value.toFixed(1) + '%'} · check ${end.point.check}</text></g>`;
+    const labelX = left + plotWidth + 20, label = `${nameOf(end.condition)}: last available value ${mode === 'relative' ? signed(end.point.value) + ' pp' : end.point.value.toFixed(1) + '%'}, scheduled check ${end.point.check}.`;
+    body += `<g class="drift-end-label" data-condition="${esc(end.condition)}" aria-label="${esc(label)}"><title>${esc(label)}</title><path d="M ${fixed(x(end.point.check) + 5)} ${fixed(y(end.point.value))} L ${labelX - 7} ${fixed(end.labelY)}" fill="none" stroke="${end.color}" stroke-opacity=".5" stroke-dasharray="2 3"/><text x="${labelX}" y="${fixed(end.labelY - 3)}" fill="${end.color}" font-size="12.5" font-weight="600">${esc(nameOf(end.condition))}</text><text x="${labelX}" y="${fixed(end.labelY + 14)}" fill="#718096" font-size="11.5">${mode === 'relative' ? signed(end.point.value) + ' pp' : end.point.value.toFixed(1) + '%'} · check ${end.point.check}</text></g>`;
   }
   const desc = 'Straight line segments connect adjacent available scheduled checks only. NA markers below the plot are unavailable values, not zeros. A hollow point or dashed segment marks fewer than 30 graded check rows; this is a display cue, not statistical confidence. End labels identify the last available check. The baseline zero line is a reference, not an imputed observation.';
   return `<div class="chart-scroll drift-chart-scroll" style="overflow-x:auto"><svg class="chart-svg drift-chart-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}" data-mode="${mode}" data-y-min="${low}" data-y-max="${high}" style="min-width:650px;width:100%;height:auto;font-family:inherit"><title>${esc(title)}</title><desc>${esc(desc)}</desc>${body}</svg></div>`;

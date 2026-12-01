@@ -1,4 +1,4 @@
-# Multilingual Rule Drift dashboard
+# MCD: Multilingual Context Drift dashboard
 
 This folder is a complete local dashboard. It contains the page, a small read-only server and the reviewed data bundle. Copy or push the **whole `dashboard/` folder**, including `data/`. No other repository folder is required to view it.
 
@@ -32,6 +32,8 @@ The bundle contains the full strict and inclusive result artifacts and the user 
 Compression keeps the folder small. Browsers that accept gzip receive the compressed bytes; the server decompresses responses for clients that do not. The data APIs support GET and HEAD, ETags and conditional requests. They do not write data or start grading.
 
 ## Reading the results
+
+The dashboard shows **strict scoring only**, so every page uses one point of reference. The inclusive results stay in the data bundle and are described as a limitation under **How the study works**: when an English-only rule meets a Hindi reply, strict scoring skips the check instead of counting a failure.
 
 Strict is the primary policy. It leaves `NOT_APPLICABLE` outside graded PASS/FAIL turns. Inclusive is sensitivity analysis: automatic English-only scope exclusions count as effective failures, while the judge's own NA remains excluded. `UNGRADED` never becomes a failure. Raw FAIL and an inclusive scope-NA penalty remain different evidence.
 
@@ -83,41 +85,29 @@ node --test tests/*.test.mjs
 
 The dashboard itself does not require Node.js or an npm installation.
 
-## Interactive views
+## Pages
 
-- **Overview:** model/metric filters, full-cohort conversation matrix, raw grade composition and explicit coverage denominators.
-- **Model comparison:** saved per-model paired effects, exact-test results, Holm-adjusted p-values and usable pair counts. Rule-lapse rates remain descriptive and use known-rule denominators.
-- **Visual lab:** interactive paired-outcome and policy flows, plus coverage-versus-rate points, with selectable source IDs and direct evidence links.
-- **Rule drift:** descriptive graded-pass curves by scheduled rule-check ordinal, with a selectable language baseline, model and counting policy, plus source-evidence inspection.
-- **Conversation explorer:** all 87 conversation IDs, five models and four conditions; original user/model text, raw grading reasons, policy-specific rule labels and actual lapse/recovery turn numbers. Select a grid cell to jump to its evidence.
-- **Policy sensitivity:** strict/inclusive comparisons, changes in known denominators and identity-aligned rule/conversation transition matrices.
-- **Methodology:** metric definitions, source provenance, excluded IDs and interpretation caveats, including the S016 translation difference.
+The sidebar follows the study's argument. Every number is computed in the page from the bundled saved results; nothing is typed in by hand.
 
-Tables export as CSV. The explorer can also export the selected conversation as JSON. Filters are included in the local page URL. The interface supports desktop and narrow screens, keyboard focus and chart tooltips. No third-party chart library, font service or CDN is contacted.
+**Results**
+- **Results** (opens first): the research question and four sub-questions, each answered from the saved results. RQ1 (does the switch hurt?) as English-vs-EN → HI → EN dumbbells; RQ2 (switch or language?) as a change-from-English grid for all three Hindi-bearing types; RQ3 (does size matter?) as change by model, smallest to largest; RQ4 (where does it go wrong?, exploratory) as reply-language drift in HI → EN → HI and failure rate by reply language in EN → HI → EN. Then Table 1 (all 30 paired tests), limitations and links onward. Each answer's verdict is worked out from the saved tests, so it changes if the data changes.
+- **Read a conversation:** one conversation, model and language type: the user turns, the model's replies, the rule-by-turn grid (with a legend for ✓ × – ? ·) and each rule's label. Opens on S028, Llama 3.1-8B, all-Hindi.
 
-## Visual lab
+**Supporting evidence**
+- **Conversations behind a test:** for one model and one language type, the saved paired table behind its exact McNemar test, as bars, with every conversation listed and openable in English or the compared type. Results grid cells open here.
+- **Over the conversation:** descriptive pass-rate curves by the n-th check after a rule is given (details below). Not a paired test.
+- **Data quality:** what could be graded, what the rates leave out (skipped checks, Unknown outcomes), coverage by model and language type, the outcome of every conversation, and a grid of all conversations.
 
-Choose **Visual lab**, or open [the lab view](http://127.0.0.1:8770/?view=lab), to inspect three interactive views of the same saved study. Use each tab's model and condition controls; **Conversation outcome** selects slip or loss where applicable. Strict remains primary; inclusive remains sensitivity analysis. Any displayed paired-test numbers come from the existing result artifacts and do not add a new or pooled statistical test.
+**Reference**
+- **How the study works:** design, the four language types, scoring (strict, with the English-only limitation), labels, rate definitions and the paired test.
 
-| Graph | Interpretation |
-|---|---|
-| **Paired outcomes** | Select one model and a Hindi-bearing condition. Four paths show neither, English-only, comparison-only or both outcomes. A pair is eligible only when neither conversation label is `UNKNOWN`; a separate exclusion card lists the omitted IDs |
-| **Policy shifts** | Compare strict → inclusive labels for the same source identities. **Conversations / Rules** selects the trajectory unit; model and condition filters can include all. `UNKNOWN` remains a label in this flow. Movement is a scoring-policy change, not a language transition |
-| **Coverage landscape** | Separate model/condition cells: all five models and four conditions give 20 unpooled points. Filter the displayed models or conditions, and choose **Effective grading coverage** or **UNKNOWN conversation share** for the horizontal axis. Click a point or use **Inspect model / condition** when points overlap |
+Tables export as CSV. The conversation reader can also export the selected conversation as JSON. Selections are kept in the page URL. No third-party chart library, font service or CDN is contacted.
 
-Hover over a band or point for its counts, then select it to inspect the underlying IDs. Paired-outcome cards select a category, including explicit **UNKNOWN** exclusions. In Policy shifts, bands or **Inspect label transition** select identity-aligned records; rule flows also retain the rule ID. **Replay chart** animates the saved graph, and **Export data** downloads the current tab's CSV records.
+## Over the conversation
 
-The evidence list supports conversation-ID search and paging. Coverage evidence also has a conversation-label filter. These display filters do not change graph rates or saved tests. Paired rows offer **EN** and compared-condition buttons; policy rows offer **Strict / Inclusive** interpretations of the same record; coverage rows offer **Open conversation**. Each opens the exact model, conversation, condition and policy in the explorer. Raw replies and source grades stay unchanged.
+Choose **Over the conversation**, or open [the drift view](http://127.0.0.1:8770/?view=drift), to explore the saved checks across the common 87 conversations. The view loads the bundled conversation records locally, with at most four requests in flight. It makes no model or judge calls and leaves the source grades and result artifacts unchanged.
 
-All panels use the fixed common cohort of 87 source conversations. The paired flow's eligible count can be smaller, with `UNKNOWN` exclusions visible rather than counted as failures. Policy-flow counts can include repeated model/condition observations of those IDs, not independent source conversations.
-
-In the scatter, coverage is effective PASS/FAIL checks divided by all expected rule checks; UNKNOWN share is unknown conversation outcomes divided by the full conversation cohort. The vertical slip or loss rate uses known conversations. Inspect both denominators. Inclusive coverage can increase through scope-NA penalties without adding new grading evidence. The points share source conversations across models and conditions; their pattern is descriptive and does not establish an independent correlation test or causal relationship.
-
-## Rule drift
-
-Choose **Rule drift**, or open [the drift view](http://127.0.0.1:8770/?view=drift), to explore the saved checks across the common 87 conversations. The view loads the bundled conversation records locally, with at most four requests in flight. It makes no model or judge calls and leaves the source grades and result artifacts unchanged.
-
-Select `EN` or `HI_ALL` as the baseline, one model or **Average of 5**, and strict or inclusive counting. Average of 5 gives each model rate equal weight; it does not pool their rule-turns into one pass rate. A mean point is available only when every model has a defined graded rate there. Relative mode also requires a defined baseline point. Missing rates remain missing rather than becoming zero or an average of fewer models. Strict remains primary. Inclusive is sensitivity analysis and includes the automatic scope-NA penalty in effective failures.
+Select `EN` or `HI_ALL` as the baseline, and one model or **Average of 5**. Average of 5 gives each model rate equal weight; it does not pool their rule-turns into one pass rate. A mean point is available only when every model has a defined graded rate there. Relative mode also requires a defined baseline point. Missing rates remain missing rather than becoming zero or an average of fewer models. Strict remains primary. Inclusive is sensitivity analysis and includes the automatic scope-NA penalty in effective failures.
 
 The horizontal axis is the **n-th scheduled rule check**, within each rule's `from_turn`–`to_turn` window, or through the final turn when no end is set, and excluding side questions. NA and `UNGRADED` still consume an ordinal position. Under strict counting they remain outside the graded denominator; under inclusive counting only automatic language-scope NA becomes an effective FAIL. This axis is not the actual conversation-turn number or elapsed time.
 
@@ -127,27 +117,7 @@ The default **Check range** shows the first seven scheduled checks; choose **All
 
 **Show the numbers** and **Export rates** expose absolute pass rates and support counts even when the plot shows baseline differences. CSV `pass_rate` values are fractions from 0 to 1. Scheduled rows, effectively graded rows and distinct source conversations are different counts; scheduled-conversation counts can include NA or ungraded checks. Pooled counts describe support and do not determine the five-model mean's weights. Check the graded denominators for both the condition and baseline; later ordinals usually have fewer contributing rules and conversations. Hollow points flag fewer than 30 effective graded check rows in a condition, or its baseline in relative mode; this is a display guardrail, not a significance test.
 
-The saved curves animate from left to right when the view opens or the model, baseline, scoring policy, display mode, range or visible lines change. A moving guide follows the reveal; points appear at their scheduled checks and endpoint labels appear at the end. **Replay lines** restarts that animation. Selecting a point shows the complete curve immediately so evidence inspection is not delayed. Reduced-motion preferences are respected. This animation is not a presentation clock or live inference. The curves can rise or fall as the contributing samples change. Their shapes do not establish causal forgetting, a decay law or a language-mismatch measure.
-
-## Classroom presentation
-
-Choose **Present study** in the top bar, **Presentation demo** in the navigation, or open [presentation mode](http://127.0.0.1:8770/?view=presentation) on the same running local server. The presentation has six untimed, manually selected chapters and ends with limits and next steps. It uses the bundled results and saved model responses, so the demonstration is repeatable and makes no live inference or judge calls.
-
-If the server is already running, keep it running. Otherwise, start it from the repository root:
-
-```bash
-python3 dashboard/server.py --port 8770
-```
-
-For rehearsal, the [saved-evidence chapter](http://127.0.0.1:8770/?view=presentation&stage=evidence) opens directly.
-
-The chapters cover the research question, study design, saved results, original evidence, deployment implications, and limits and next steps. Advance manually using **Next chapter**, **Previous**, or the chapter buttons. With focus outside interactive controls, **Right/Left arrow** moves next/back.
-
-**Projector view** changes the page to a focused presentation layout; it does not activate browser fullscreen. **Esc** leaves projector view, including when a button has focus. **Full dashboard** returns to the regular interactive views.
-
-The evidence chapter defaults to saved Qwen3-4B responses for `S035`, rule `R3`, actual turn 7. Choose a model, condition or recorded turn, then use **Reveal saved replies & grades**. The default pair illustrates the requirement to wrap the entire reply in double quotation marks, comparing the English control with all-Hindi evidence. **Open the full conversation** shows the surrounding transcript. This is a selected example, not a new inference or proof of the aggregate effect.
-
-Keep the existing server terminal running. Frontend JavaScript and CSS are read from this folder on each request, so presentation-interface updates require only reloading the browser page. The data bundle is unchanged.
+The saved curves animate from left to right when the view opens or the model, baseline, display mode, range or visible lines change. A moving guide follows the reveal; points appear at their scheduled checks and endpoint labels appear at the end. **Replay lines** restarts that animation. Selecting a point shows the complete curve immediately so evidence inspection is not delayed. Reduced-motion preferences are respected. This animation is not live inference. The curves can rise or fall as the contributing samples change. Their shapes do not establish causal forgetting, a decay law or a language-mismatch measure.
 
 ## Merge just this folder
 
