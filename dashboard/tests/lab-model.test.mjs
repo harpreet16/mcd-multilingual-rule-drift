@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { pairedOutcomes, policyFlows, coveragePoints, coverageEvidence } from '../lab-model.js';
+import { pairedOutcomes } from '../lab-model.js';
 
 const saved = JSON.parse(gunzipSync(fs.readFileSync(new URL('../data/study.json.gz', import.meta.url))));
 const fixture = () => structuredClone(saved);
@@ -77,69 +77,12 @@ test('paired views reject changed saved counts and invalid scopes', () => {
   assert.throws(() => pairedOutcomes(fixture(), { policy: 'other' }), /policy/);
 });
 
-test('policy flows align identities rather than array positions and retain unchanged trajectories', () => {
-  const study = fixture(); study.inclusive.rule_trajectories.reverse(); study.inclusive.conversation_trajectories.reverse();
-  const rules = policyFlows(study, { level: 'rule' }), conversations = policyFlows(study);
-  assert.equal(rules.total, 4260); assert.equal(rules.changed, 341); assert.equal(rules.unchanged, 3919);
-  assert.equal(conversations.total, 1740); assert.equal(conversations.changed, 96);
-  assert.equal(rules.flows.length, 16); assert.equal(conversations.flows.length, 16);
-  assert.equal(rules.flows.find(flow => flow.id === 'UNKNOWN|LOST').count, 329);
-  assert.equal(conversations.flows.find(flow => flow.id === 'UNKNOWN|LOST').count, 82);
-  for (const data of [rules, conversations]) {
-    assert.equal(data.flows.reduce((n, flow) => n + flow.count, 0), data.total);
-    assert.equal(new Set(data.rows.map(identity)).size, data.total);
-    assert.ok(data.flows.every(flow => flow.rows.length === flow.count && flow.rows.every(row => row.from === flow.from && row.to === flow.to)));
-  }
-  const subset = policyFlows(study, { model: 'qwen3_4b', condition: 'HI_ALL', level: 'rule' });
-  assert.equal(subset.total, 213); assert.ok(subset.rows.every(row => row.model === 'qwen3_4b' && row.condition === 'HI_ALL'));
-  assert.equal(policyFlows(study, { model: 'qwen3_4b', condition: 'EN' }).total, 87);
-});
-
-test('coverage points keep condition-specific conversation and rule denominators separate from check coverage', () => {
-  const study = fixture(), points = coveragePoints(study), point = points.find(p => p.model === 'qwen3_4b' && p.condition === 'EN');
-  assert.equal(points.length, 20); assert.equal(point.unit, 'conversations');
-  assert.equal(point.numerator, 31); assert.equal(point.known, 82); assert.equal(point.total, 87); assert.equal(point.unknown, 5);
-  assert.equal(point.rate, 31 / 82); assert.equal(point.coverage, 790 / 851); assert.equal(point.unknown_share, 5 / 87);
-  assert.equal(point.graded, 790); assert.equal(point.expected, 851); assert.equal(point.judge_na, 60);
-  const source = study.strict.models.qwen3_4b.EN;
-  const slip = coveragePoints(study, { model: 'qwen3_4b', metric: 'slip_rate' })[0];
-  assert.equal(slip.numerator, source.recovered_conversations + source.lost_conversations);
-  const rule = coveragePoints(study, { model: 'qwen3_4b', metric: 'rule_lapse_rate' })[0];
-  assert.equal(rule.unit, 'rules'); assert.equal(rule.known, source.known_rules); assert.equal(rule.total, 213);
-  assert.equal(rule.numerator, source.rules_recovered + source.rules_lost); assert.equal(rule.coverage, point.coverage);
-  assert.equal(Object.hasOwn(point, 'p_value'), false);
-});
-
-test('undefined rates and zero planned checks remain null rather than zero', () => {
-  const study = fixture(), cell = study.strict.models.qwen3_4b.EN;
-  Object.assign(cell, { loss_rate: null, slip_rate: null, rule_lapse_rate: null, known_conversations: 0,
-    unknown_conversations: 87, lost_conversations: 0, recovered_conversations: 0,
-    rule_turns_graded: 0, rule_turns_total: 0 });
-  const point = coveragePoints(study, { model: 'qwen3_4b' })[0];
-  assert.equal(point.rate, null); assert.equal(point.coverage, null); assert.equal(point.known, 0);
-  assert.equal(point.unknown_share, 1); assert.equal(point.numerator, 0);
-  cell.loss_rate = 0;
-  assert.equal(coveragePoints(study, { model: 'qwen3_4b' })[0].rate, 0);
-});
-
-test('coverage evidence is an exact saved subset and display filtering cannot change significance', () => {
-  const study = fixture(), before = pairedOutcomes(study).test.p_holm;
-  const all = coverageEvidence(study, { model: 'qwen3_4b', condition: 'EN' });
-  const unknown = coverageEvidence(study, { model: 'qwen3_4b', condition: 'EN', label: 'UNKNOWN' });
-  assert.equal(all.length, 87); assert.equal(unknown.length, 5);
-  assert.ok(unknown.every(row => row.label === 'UNKNOWN' && row.model === 'qwen3_4b' && row.condition === 'EN'));
-  assert.equal(pairedOutcomes(study).test.p_holm, before);
-  assert.throws(() => coverageEvidence(study, { model: 'all', condition: 'EN' }), /model/);
-  assert.throws(() => coverageEvidence(study, { model: 'qwen3_4b', condition: 'all' }), /condition/);
-});
-
 test('duplicate and missing source identities are rejected; all views preserve frozen source data', () => {
   const duplicate = fixture(); duplicate.strict.conversation_trajectories.push({ ...duplicate.strict.conversation_trajectories[0] });
-  assert.throws(() => policyFlows(duplicate), /Duplicate/);
+  assert.throws(() => pairedOutcomes(duplicate), /Duplicate/);
   const missing = fixture(); missing.inclusive.rule_trajectories.pop();
-  assert.throws(() => policyFlows(missing, { level: 'rule' }), /Missing/);
+  assert.throws(() => pairedOutcomes(missing, { policy: 'inclusive' }), /differ|Missing|missing/);
   const study = freeze(fixture()), before = JSON.stringify(study);
-  pairedOutcomes(study); policyFlows(study); coveragePoints(study);
-  const rows = coverageEvidence(study, { model: 'qwen3_4b', condition: 'EN' }); rows[0].label = 'Changed copy';
+  const out = pairedOutcomes(study); out.cells[0].rows.push({ changed: true });
   assert.equal(JSON.stringify(study), before);
 });

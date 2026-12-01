@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   MODEL_LABELS, CONDITION_LABELS, validateStudy, modelsFor, resultFor, cellRows, totalsFor,
-  pairedRows, conversationRows, transitionData, sensitivityRows, ruleRows, effectiveVerdict,
-  labelFor, percent, number, metricLabel,
+  pairedRows, conversationRows, ruleRows, effectiveVerdict,
+  labelFor, percent, number,
 } from "../model.js";
 
 const conditions = Object.keys(CONDITION_LABELS);
@@ -95,32 +95,6 @@ test("aggregate totals preserve raw/effective counts and unit distinctions", () 
   assert.equal(Object.hasOwn(strict, "pooled_p_value"), false);
 });
 
-test("sensitivity uses saved rates and their separate known denominators", () => {
-  const rows = sensitivityRows(fixture(), "loss_rate", "qwen3_4b");
-  assert.equal(rows.length, 4);
-  assert.deepEqual(rows[0], { model: "qwen3_4b", condition: "EN", metric: "loss_rate",
-    unit: "conversations", strict: 0, inclusive: .5, strict_n: 1, inclusive_n: 2, delta_pp: 50 });
-  for (const row of sensitivityRows(fixture({ unknownOnly: true }), "slip_rate")) {
-    assert.equal(row.strict, null); assert.equal(row.strict_n, 0); assert.equal(row.delta_pp, null);
-  }
-});
-
-test("descriptive rule sensitivity uses saved rule rates and known-rule denominators", () => {
-  const study = fixture();
-  const strict = study.strict.models.qwen3_4b.EN, inclusive = study.inclusive.models.qwen3_4b.EN;
-  strict.known_rules = 7; strict.rule_lapse_rate = 3 / 7;
-  inclusive.known_rules = 9; inclusive.rule_lapse_rate = 5 / 9;
-  const row = sensitivityRows(study, "rule_lapse_rate", "qwen3_4b")[0];
-  assert.equal(row.unit, "rules");
-  assert.equal(row.strict_n, 7); assert.equal(row.inclusive_n, 9);
-  assert.equal(row.strict, 3 / 7); assert.equal(row.inclusive, 5 / 9);
-  assert.equal(row.delta_pp, 100 * (5 / 9 - 3 / 7));
-  assert.notEqual(row.strict_n, strict.known_conversations);
-  assert.notEqual(row.inclusive_n, inclusive.known_conversations);
-  assert.equal(Object.hasOwn(row, "p_value"), false);
-  assert.equal(Object.hasOwn(row, "p_holm"), false);
-});
-
 test("paired rows filter existing tests without inventing sample sizes or p-values", () => {
   const study = fixture();
   const rows = pairedRows(study, "strict", "loss_rate", "qwen3_4b", "HI_ALL");
@@ -133,19 +107,6 @@ test("paired rows filter existing tests without inventing sample sizes or p-valu
   const none = pairedRows(fixture({ unknownOnly: true }), "strict");
   assert.ok(none.every(row => row.paired_n === 0 && row.p_value === null && row.p_holm === null));
   assert.throws(() => pairedRows(study, "strict", "rule_lapse_rate"));
-});
-
-test("transition counts align identity keys rather than array positions", () => {
-  const study = fixture();
-  study.inclusive.rule_trajectories.reverse();
-  study.inclusive.conversation_trajectories.reverse();
-  for (const level of ["rule", "conversation"]) {
-    const data = transitionData(study, level);
-    assert.equal(data.total, 16); assert.equal(data.changed, 8);
-    assert.equal(data.matrix[0][0], 8); assert.equal(data.matrix[3][2], 8);
-    assert.equal(data.unchanged, 8);
-    assert.equal(transitionData(study, level, "qwen3_4b").total, 8);
-  }
 });
 
 test("conversation metadata is joined and filters preserve ID/model/condition order", () => {
@@ -213,8 +174,8 @@ test("validation rejects duplicate, missing, out-of-cohort and incompatible sour
 test("all views accept frozen source data without mutation", () => {
   const study = freeze(fixture()); const original = JSON.stringify(study);
   validateStudy(study); modelsFor(study); cellRows(study, "strict"); totalsFor(study, "inclusive");
-  pairedRows(study, "strict"); conversationRows(study, "inclusive"); transitionData(study);
-  sensitivityRows(study, "slip_rate"); ruleRows(study, "strict", "S001", "qwen3_4b", "EN");
+  pairedRows(study, "strict"); conversationRows(study, "inclusive");
+  ruleRows(study, "strict", "S001", "qwen3_4b", "EN");
   assert.equal(JSON.stringify(study), original);
 });
 
@@ -222,6 +183,5 @@ test("formatting preserves unavailable versus zero values", () => {
   assert.equal(percent(null), "—"); assert.equal(percent(undefined), "—");
   assert.equal(percent(0), "0.0%"); assert.equal(percent(.12345, 2), "12.35%");
   assert.equal(number(null), "—"); assert.equal(number(4260), "4,260");
-  assert.equal(metricLabel("rule_lapse_rate"), "Rule lapse rate");
   assert.throws(() => resultFor(fixture(), "other"), /policy/);
 });

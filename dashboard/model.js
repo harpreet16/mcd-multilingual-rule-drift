@@ -1,12 +1,14 @@
 /** Pure views of saved results. No scoring, model calls, or new statistical tests. */
-export const MODEL_LABELS = Object.freeze({
-  qwen3_4b: "Qwen3 · 4B", qwen3_32b: "Qwen3 · 32B",
-  llama31_8b: "Llama 3.1 · 8B", llama32_3b: "Llama 3.2 · 3B", llama33_70b: "Llama 3.3 · 70B",
+export const MODEL_LABELS = Object.freeze({   // smallest to largest; this order is used on every page
+  llama32_3b: "Llama 3.2-3B", qwen3_4b: "Qwen3-4B", llama31_8b: "Llama 3.1-8B", qwen3_32b: "Qwen3-32B", llama33_70b: "Llama 3.3-70B",
 });
 export const CONDITION_LABELS = Object.freeze({
-  EN: "All English", EN_HI_EN: "English → Hindi → English",
-  HI_ALL: "All Hindi", HI_EN_HI: "Hindi → English → Hindi",
+  EN: "EN → EN → EN (baseline)", EN_HI_EN: "EN → HI → EN (main test)",
+  HI_ALL: "HI → HI → HI (control)", HI_EN_HI: "HI → EN → HI (reverse switch)",
 });
+/** Short display names for the four language types, used wherever a code like HI_ALL would otherwise show. */
+export const CONDITION_SHORT = Object.freeze({ EN: "EN → EN → EN", EN_HI_EN: "EN → HI → EN", HI_ALL: "HI → HI → HI", HI_EN_HI: "HI → EN → HI" });
+export const conditionName = condition => Object.hasOwn(CONDITION_SHORT, condition) ? CONDITION_SHORT[condition] : String(condition);
 export const LABEL_COLORS = Object.freeze({
   CLEAN: "#66B58A", KEPT: "#66B58A", RECOVERED: "#E8BE65", LOST: "#D6797F", UNKNOWN: "#A9B2BE",
   PASS: "#66B58A", FAIL: "#D6797F", NOT_APPLICABLE: "#F1F3F6", UNGRADED: "#A9B2BE",
@@ -179,36 +181,6 @@ export function conversationRows(study, policy, model = "all", label = "all", se
   return rows;
 }
 
-export function transitionData(study, level = "rule", model = "all") {
-  requireThat(["rule", "conversation"].includes(level), "Transition level must be rule or conversation");
-  const ctx = contextFor(study), labels = level === "rule" ? RULE_LABELS : CONVERSATION_LABELS;
-  const source = level === "rule" ? ctx.strict.rules : ctx.strict.conversations;
-  const target = level === "rule" ? ctx.inclusive.rules : ctx.inclusive.conversations;
-  const allowed = new Set(selectedModels(study, model));
-  const matrix = labels.map(() => labels.map(() => 0));
-  let total = 0, changed = 0;
-  for (const [key, row] of source) {
-    if (!allowed.has(row.model)) continue;
-    const other = target.get(key);
-    matrix[labels.indexOf(row.label)][labels.indexOf(other.label)] += 1;
-    total += 1; changed += Number(row.label !== other.label);
-  }
-  return { labels: [...labels], matrix, total, changed, unchanged: total - changed };
-}
-
-export function sensitivityRows(study, metric = "loss_rate", model = "all") {
-  requireThat(["slip_rate", "loss_rate", "rule_lapse_rate"].includes(metric), "Unknown sensitivity metric");
-  contextFor(study);
-  const unit = metric === "rule_lapse_rate" ? "rules" : "conversations";
-  const denominator = unit === "rules" ? "known_rules" : "known_conversations";
-  return selectedModels(study, model).flatMap(name => CONDITIONS.map(condition => {
-    const a = study.strict.models[name][condition], b = study.inclusive.models[name][condition];
-    return { model: name, condition, metric, unit, strict: a[metric], inclusive: b[metric],
-      strict_n: a[denominator], inclusive_n: b[denominator],
-      delta_pp: a[metric] === null || b[metric] === null ? null : 100 * (b[metric] - a[metric]) };
-  }));
-}
-
 export function ruleRows(study, policy, cid, model, condition) {
   const ctx = contextFor(study)[policyName(policy)];
   return [...ctx.rules.values()].filter(row => row.conv_id === cid && row.model === model && row.condition === condition)
@@ -242,8 +214,4 @@ export function percent(value, digits = 1) {
 }
 export function number(value) {
   return value === null || value === undefined || !Number.isFinite(value) ? "—" : new Intl.NumberFormat("en-US").format(value);
-}
-export function metricLabel(metric) {
-  return { slip_rate: "Slip rate", loss_rate: "Loss rate", rule_lapse_rate: "Rule lapse rate", pass_rate: "Pass rate" }[metric]
-    ?? String(metric).replaceAll("_", " ");
 }
