@@ -84,6 +84,61 @@ sbatch models/sol/submit.sbatch llama31_8b
 
 Set the account line at the top of `models/sol/submit.sbatch` to your own Sol account.
 
+## Reproducibility
+
+These steps rebuild the main result from the saved grades in `runs/`: the slip rate and loss rate of each model in each language type, with exact paired tests against English. They need Python 3.10 or newer. No GPU, AWS account or model call is needed.
+
+**1. Get the code**
+
+```
+git clone https://github.com/harpreet16/mcd-multilingual-rule-drift.git
+cd mcd-multilingual-rule-drift
+python3 -m pip install -r requirements.txt
+```
+
+**2. Run the tests** (297 tests, about 10 seconds)
+
+```
+python3 -m unittest discover -s tests -t .
+```
+
+**3. Compute the results** under both counting policies
+
+```
+python3 -m analysis.metrics --runs runs \
+  --conversations dataset/data/conversations.jsonl \
+  --source-commit 957ae8430a26711e701c7bb8c43495e2c71eb8c6 \
+  --out /tmp/mcd_repro
+```
+
+Expected output: `strict: 87 conversations x 4 conditions x 5 models; ... paired n=71..80`, then the same line for `inclusive`.
+
+**4. Build the figures and tables** (primary strict policy)
+
+```
+python3 -m analysis.graphs --results /tmp/mcd_repro/results_strict.json \
+  --runs runs --conversations dataset/data/conversations.jsonl \
+  --out /tmp/mcd_repro/figures_strict
+```
+
+**5. Run the pre-registered pooled tests**
+
+```
+python3 -m analysis.preregistered_tests --runs runs --json /tmp/mcd_repro/preregistered_results.json
+```
+
+**6. Compare with the committed results.** Each command should print nothing.
+
+```
+diff /tmp/mcd_repro/figures_strict/table1_rates.tex results/figures_strict/table1_rates.tex
+diff /tmp/mcd_repro/figures_strict/table2_coverage.tex results/figures_strict/table2_coverage.tex
+diff /tmp/mcd_repro/preregistered_results.json runs/preregistered_results.json
+```
+
+The rebuilt `results_strict.json` and `results_inclusive.json` match `results/` in every rate, label and test. Only the `metadata` block differs, because it records the input paths and the snapshot manifest hash. The figures are drawn with matplotlib, so compare the PNGs by eye.
+
+To view the results interactively, run `python3 dashboard/server.py --port 8770` and open http://127.0.0.1:8770. The cohort and counting policies are defined in `analysis/README.md`. The earlier stages (replies and grading) need Sol or Bedrock access; see Usage and `runs/README.md`.
+
 ## Limits
 
 The study does not measure reply quality or factual accuracy, and it does not check the Hindi translations unless a native speaker reviewed them. The full list is at the end of `PLAN.md`.

@@ -36,3 +36,6 @@ draft.jsonl
 .vscode/
 .idea/
 .pytest_cache/
+# Course report and slides stay local
+/main.tex
+/Group 14 MCD-Final-presentation.pptx
